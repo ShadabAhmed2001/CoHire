@@ -21,7 +21,7 @@ const App = () => {
 
   let handleLogout = async () => {
     try {
-      await axios.post("/api/logout")
+      await axios.post("/api/auth/logout")
       setCurrentUser(null)
     }
     catch (error) {

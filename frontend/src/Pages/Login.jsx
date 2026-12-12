@@ -12,7 +12,7 @@ const Login = (prop) => {
     let handleUserLogin = async (e) => {
         try {
             e.preventDefault()
-            let res = await axios.post("/api/login", { email, password })
+            let res = await axios.post("/api/auth/login", { email, password })
             setMsg(res.data.message)
 
             prop.setCurrentUser(await getCurrentUser())

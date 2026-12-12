@@ -12,7 +12,7 @@ const Register = () => {
     let handleUserRegistration = async (e) => {
         try {
             e.preventDefault()
-            let res = await axios.post("/api/register", { name, email, password })
+            let res = await axios.post("/api/auth/register", { name, email, password })
             setMsg(`Registered: ${res.data.email}`)
         } catch (error) {
             // The server may send no message (backend down), so fall back to a default one.

@@ -4,6 +4,7 @@ import mongoose from "mongoose"
 import cookieParser from "cookie-parser"
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import authRouter from "./routes/auth.route.js"
+import spaceRouter from "./routes/space.route.js"
 
 let app = express()
 
@@ -17,7 +18,11 @@ app.get("/api/health", (req, res) => {
   res.send("server started")
 })
 
-app.use("/api",authRouter)
+// user register, login, logout, get current user
+app.use("/api/auth", authRouter)
+
+// register spaces
+app.use("/api/space", spaceRouter)
 
 
 // ! error handling middleware.

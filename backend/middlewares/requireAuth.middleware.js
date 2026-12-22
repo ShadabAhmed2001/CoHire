@@ -11,8 +11,8 @@ let requireAuth = (req, res, next) => {
     }
 
     try {
-        let payload = jwt.verify(token, process.env.JWT_SECRET)
-        req.userID = payload.userID
+        let payload = jwt.verify(token, process.env.JWT_SECRET)  // checks the signature and the expiry
+        req.userID = payload.userID                              // the next function now knows who you are
         // next() // ! moved to bottom
 
     } catch (error) {

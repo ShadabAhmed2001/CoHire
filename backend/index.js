@@ -11,8 +11,9 @@ let app = express()
 // Parses the JSON request body into req.body; without it req.body is undefined.
 app.use(express.json())
 
-// Reads the cookies into req.cookies; without it req.cookies is undefined.
+// Turns the cookie text ("token=abc; theme=dark") into the object req.cookies, like express.json() does for the body. It only reads; jwt.verify checks the token.
 app.use(cookieParser())
+
 
 app.get("/api/health", (req, res) => {
   res.send("server started")

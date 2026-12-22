@@ -1,5 +1,6 @@
 import { z } from "zod"
 import Space from "../models/Space.model.js"
+import User from "../models/User.model.js"
 import ClsHttpError from "../handlers/ClsHttpError.js"
 
 
@@ -20,11 +21,22 @@ export let createSpace = async (req, res) => {
 
     let { name, location } = validate.data
 
+    let user = await User.findById(req.userID)
+
+    if (user.space) {
+        throw new ClsHttpError(409, "You already have a space.")
+    }
+
     let addedSpace = await Space.create({
         name: name,
         location: location,
         admin: req.userID
     })
+
+    user.role = "space_admin"
+    user.space = addedSpace._id
+    await user.save()
+
     res.status(201).send({
         _id: addedSpace._id,
         name: addedSpace.name,
@@ -35,6 +47,7 @@ export let createSpace = async (req, res) => {
 
 export let getSpaces = async (req, res) => {
     let result = await Space.find({})
-        .populate("admin") // instead of giving just the _id of admin, populate it with the details of admin
+        // replace the admin's _id with the admin's user, but bring only "name" (and _id). Any logged-in user can call this, so don't send email or role.
+        .populate("admin", "name")
     res.send(result)
 }

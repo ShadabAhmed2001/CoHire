@@ -23,6 +23,7 @@ export let register = async (req, res) => {
   }
 
   let { name, email, password } = validate.data
+  // 10 = cost (salt rounds), not a length. The hashing runs 2^10 times, slow on purpose to stop password guessing.
   let hashedPassowrd = await bcrypt.hash(password, 10)
   let addedUser = await User.create({
     name,
@@ -63,8 +64,11 @@ export let login = async (req, res) => {
     "token",
     token,
     {
+      // JS on the page can't read the cookie (document.cookie), so an XSS script can't steal the token. The browser still sends it.
       httpOnly: true,
+      // the browser doesn't send the cookie on requests started from another site, which blocks CSRF.
       sameSite: "lax",
+      // how long the browser keeps the cookie: 7 days in milliseconds. Match it with expiresIn: "7d" above.
       maxAge: 7 * 24 * 60 * 60 * 1000 //milliseconds
     }
   )

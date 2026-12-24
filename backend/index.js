@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser"
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import authRouter from "./routes/auth.route.js"
 import spaceRouter from "./routes/space.route.js"
+import companyRouter from "./routes/company.route.js"
+import requireAuth from "./middlewares/requireAuth.middleware.js";
 
 let app = express()
 
@@ -20,10 +22,16 @@ app.get("/api/health", (req, res) => {
 })
 
 // user register, login, logout, get current user
+// no requireAuth here: register and login must be public, so it is added per route in auth.route.js
 app.use("/api/auth", authRouter)
 
-// register spaces
-app.use("/api/space", spaceRouter)
+// spaces routes
+// requireAuth runs first for every /api/space route, so no need to add it to each route
+// a new router added later needs requireAuth here too, or it will be public
+app.use("/api/space", requireAuth, spaceRouter)
+
+// company routes
+app.use("/api/company", requireAuth, companyRouter)
 
 
 // ! error handling middleware.

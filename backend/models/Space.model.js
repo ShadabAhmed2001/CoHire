@@ -11,7 +11,7 @@ let spaceSchema =new mongoose.Schema({
         required: true,
         trim:true
     },
-    admin: {
+    spaceAdmin: {
         type: mongoose.Schema.Types.ObjectId, // the value stored in an _id, not a String
         ref:"User", // that _id belongs to "User" model
         required: true, // a space can't exist without an admin

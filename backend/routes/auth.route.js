@@ -15,6 +15,7 @@ router.post("/login", login)
 router.get("/users", requireAuth, getUsers)
 
 // ^ logout
+// public on purpose: an expired token must still be able to clear its cookie
 router.post("/logout", logout)
 
 // ^ who's logged in

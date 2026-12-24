@@ -4,14 +4,15 @@ import User from "../models/User.model.js"
 import ClsHttpError from "../handlers/ClsHttpError.js"
 
 
-let spaceRegisterSchema = z.object({
-    name: z.string("Name is required").trim().min(1, "Name is required"),
-    location: z.string("Location is required").trim().min(1, "Location is required")
-})
 
 
 // ^ create space
 export let createSpace = async (req, res) => {
+
+    let spaceRegisterSchema = z.object({
+        name: z.string("Space name is required").trim().min(1, "Space name is required"),
+        location: z.string("Space location is required").trim().min(1, "Space location is required")
+    })
 
     let validate = spaceRegisterSchema.safeParse(req.body)
 
@@ -30,7 +31,7 @@ export let createSpace = async (req, res) => {
     let addedSpace = await Space.create({
         name: name,
         location: location,
-        admin: req.userID
+        spaceAdmin: req.userID // from the JWT, never from the body
     })
 
     user.role = "space_admin"
@@ -47,7 +48,7 @@ export let createSpace = async (req, res) => {
 
 export let getSpaces = async (req, res) => {
     let result = await Space.find({})
-        // replace the admin's _id with the admin's user, but bring only "name" (and _id). Any logged-in user can call this, so don't send email or role.
-        .populate("admin", "name")
+        // replace the spaceAdmin's _id with the admin's user, but bring only "name" (and _id). Any logged-in user can call this, so don't send email or role.
+        .populate("spaceAdmin", "name")
     res.send(result)
 }

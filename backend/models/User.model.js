@@ -32,6 +32,12 @@ let userSchema = new mongoose.Schema({
         ref: "Space",
         // no "required": a new user has no space yet
         // it is filled in when the user creates or joins a space
+    },
+    company: {
+        // the _id of the user's company
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Company"
+        // no "required": filled in when the user registers or joins a company
     }
 })
 

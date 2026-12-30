@@ -39,6 +39,8 @@ export let register = async (req, res) => {
 
 // ^ login
 export let login = async (req, res) => {
+  // console.log(object);
+
   let { email, password } = req.body
   let user = await User.findOne({ email }).select("+passwordHash")
 

@@ -8,13 +8,16 @@ let userSchema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
+        // no two users with one email. A repeat gives error code 11000
         unique: true,
+        // saved in small letters with no outer spaces, so "A@x.com " and "a@x.com" are the same
         lowercase: true,
         trim: true
     },
     passwordHash: {
         type: String,
         required: true,
+        // left out of query results unless asked with .select("+passwordHash")
         select: false
     },
     role: {

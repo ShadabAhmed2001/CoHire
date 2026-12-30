@@ -69,17 +69,42 @@ export let getRegisteredCompanies = async (req, res) => {
     let user = await User.findById(req.userID)
 
     // everyone in a space sees all companies in that space, never other space's companies
-    let companies = await Company.find({ space: user.space })
+    let companies = await Company.find({ space: user.space }).populate("companyAdmin", "name")
 
     res.send(companies)
 }
 
 
+// ^ approve company: a space admin changes a company's status to "approved"
+// requireSpaceAdmin runs before this (see company.route.js), so the role is already checked
 export let approveCompany = async (req, res) => {
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        throw new ClsHttpError(400, "Invalid company _id.")
+    }
+
+    // req.params.id is the :id part of the URL
     let company = await Company.findById(req.params.id)
+
+    if (!company) {
+        throw new ClsHttpError(404, "Company not found.")
+    }
+
+    let user = await User.findById(req.userID)
+
+    // a space admin can approve only their own space's companies
+    // .equals compares the id values; != would compare two objects and always say "different"
+    if (!company.space.equals(user.space)) {
+        throw new ClsHttpError(403, "This company does not belong to your space.")
+    }
+
+    if (company.status == "approved") {
+        throw new ClsHttpError(409, "Company already approved.")
+    }
 
     company.status = "approved"
 
+    // the change is only in memory until save() writes it to the database
     await company.save()
 
     res.send({

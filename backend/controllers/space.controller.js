@@ -24,6 +24,7 @@ export let createSpace = async (req, res) => {
 
     let user = await User.findById(req.userID)
 
+    // one user = one space. Checked before create, so no extra space is saved
     if (user.space) {
         throw new ClsHttpError(409, "You already have a space.")
     }
@@ -46,6 +47,7 @@ export let createSpace = async (req, res) => {
 }
 
 
+// ^ list all spaces, so a user can pick one
 export let getSpaces = async (req, res) => {
     let result = await Space.find({})
         // replace the spaceAdmin's _id with the admin's user, but bring only "name" (and _id). Any logged-in user can call this, so don't send email or role.
